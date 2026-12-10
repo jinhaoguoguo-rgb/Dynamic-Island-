@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">灵动岛</string>
+    <string name="a11y_label">灵动岛</string>
+    <string name="tile_label">岛屿</string>
+    <string name="a11y_desc">在相机上方显示 iPhone 风格的灵动岛胶囊：音乐、计时器、下载进度、手电筒和系统事件。服务会识别当前打开的应用，以隐藏播放器并显示支付。仅在导航应用（2GIS、Yandex 导航、地图等）、时钟应用和支付应用打开时读取屏幕：导航应用中读取到下一转向的距离、街道、到达时间和箭头方向；时钟中读取计时器和秒表时间；支付应用（Mir Pay、T-Pay、Google Wallet 等）中读取手机支付界面和金额，以显示“靠近读卡器”和随后的“已支付”。读取的内容留在手机本地。歌曲名称、艺术家、专辑和时长会发送给歌词服务。可选天气会将所选城市和坐标发送给 Open-Meteo。可选通知栏检测仅检查系统通知面板；联系人和步数留在手机本地。可选的滚动到顶部手势会检查前台应用的可滚动元素，但不读取其文本。</string>
+</resources>
