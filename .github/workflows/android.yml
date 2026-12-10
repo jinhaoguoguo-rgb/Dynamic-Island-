@@ -25,6 +25,7 @@ jobs:
       release: ${{ steps.ver.outputs.release }}
       update: ${{ steps.ver.outputs.update }}
       signed: ${{ steps.sign.outputs.signed }}
+      debugSign: ${{ steps.sign.outputs.debugSign }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,13 +77,27 @@ jobs:
           RELEASE: ${{ steps.ver.outputs.release }}
           UPDATE: ${{ steps.ver.outputs.update }}
         run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $bt"
+          mkdir -p out
           if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" ]]; then
-            if [[ "$RELEASE" == true || "$UPDATE" == true ]]; then
-              echo "::error::Нет секретов KEYSTORE_BASE64 и KEYSTORE_PASSWORD — релиз без подписи не выпускается"
-              exit 1
-            fi
-            echo "::notice::Секретов с ключом нет (например, pull request из форка) — APK собран, но не подписан и не выложен"
-            echo "signed=false" >> "$GITHUB_OUTPUT"
+            # Секретов с ключом нет (форк, pull request). Раньше APK в этом случае не подписывался
+            # и никуда не выкладывался — проверить сборку на телефоне было нельзя.
+            # Теперь он подписывается отладочным ключом и уходит в артефакты:
+            # такой APK ставится вручную, но релизом не становится и в Releases не попадает.
+            ks="$RUNNER_TEMP/debug.p12"
+            trap 'rm -f "$ks"' EXIT
+            keytool -genkeypair -keystore "$ks" -storetype PKCS12 -storepass debugisland \
+              -keypass debugisland -alias islanddebug -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Dynamic Island Debug, OU=Fork, O=Fork, C=RU" >/dev/null 2>&1
+            "$bt/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias islanddebug \
+              --ks-pass pass:debugisland --key-pass pass:debugisland \
+              --out out/DynamicIsland-debug.apk "$RUNNER_TEMP/aligned.apk"
+            "$bt/apksigner" verify --verbose out/DynamicIsland-debug.apk | head -5
+            echo "::notice::Секретов с ключом нет — APK подписан отладочным ключом и лежит в артефактах. Ставится вручную, в релизы не идёт."
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "debugSign=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           ks="$RUNNER_TEMP/island.p12"
@@ -95,9 +110,6 @@ jobs:
             echo "::error::В секрете KEYSTORE_BASE64 другой ключ ($key) — ожидался $SIGNING_CERT_SHA256"
             exit 1
           fi
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          echo "build-tools: $bt"
-          mkdir -p out
           "$bt/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias island \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
@@ -110,19 +122,20 @@ jobs:
             echo "::error::APK подписан не тем ключом ($got) — ожидался $SIGNING_CERT_SHA256"
             exit 1
           fi
+          echo "debugSign=false" >> "$GITHUB_OUTPUT"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      # Тестовые APK лежат неделю: потом пропадают сами, а версии для всех — в релизах
+      # Тестовые APK лежат две недели: потом пропадают сами, а версии для всех — в релизах
       - uses: actions/upload-artifact@v4
         if: steps.sign.outputs.signed == 'true'
         with:
           name: DynamicIsland-apk
-          path: out/DynamicIsland.apk
-          retention-days: 7
+          path: out/*.apk
+          retention-days: 14
 
   release:
     needs: build
-    if: needs.build.outputs.signed == 'true' && (needs.build.outputs.release == 'true' || needs.build.outputs.update == 'true')
+    if: needs.build.outputs.signed == 'true' && needs.build.outputs.debugSign != 'true' && (needs.build.outputs.release == 'true' || needs.build.outputs.update == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
