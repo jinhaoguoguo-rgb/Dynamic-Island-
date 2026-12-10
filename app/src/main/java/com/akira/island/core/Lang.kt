@@ -25,7 +25,7 @@ import java.util.Locale
  */
 object Lang {
     /** Языки приложения: код → таблица переводов (у русского и английского таблиц нет) */
-    val codes = listOf("ru", "en", "id", "pt", "kk", "fr", "es", "tr", "uk")
+    val codes = listOf("ru", "en", "zh", "id", "pt", "kk", "fr", "es", "tr", "uk")
 
     private var assets: android.content.res.AssetManager? = null
     private var resources: Resources? = null
@@ -51,6 +51,7 @@ object Lang {
     val locale: Locale
         get() = when (code) {
             "ru" -> Locale.forLanguageTag("ru")
+            "zh" -> Locale.forLanguageTag("zh-CN")
             "id" -> Locale.forLanguageTag("id")
             "pt" -> Locale.forLanguageTag("pt-BR")
             "kk" -> Locale.forLanguageTag("kk")

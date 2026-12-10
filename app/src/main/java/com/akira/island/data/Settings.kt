@@ -222,13 +222,14 @@ enum class MessageIconPosition(private val ru: String, private val en: String) {
  */
 @Serializable
 enum class AppLanguage(val code: String) {
-    SYSTEM(""), RU("ru"), EN("en"), ID("id"), PT("pt"), KK("kk"), FR("fr"), ES("es"), TR("tr"), UK("uk");
+    SYSTEM(""), RU("ru"), EN("en"), ZH("zh"), ID("id"), PT("pt"), KK("kk"), FR("fr"), ES("es"), TR("tr"), UK("uk");
 
     val title: String
         get() = when (this) {
             SYSTEM -> tr("Как в системе", "System default")
             RU -> "Русский"
             EN -> "English"
+            ZH -> "简体中文"
             ID -> "Bahasa Indonesia"
             PT -> "Português (Brasil)"
             KK -> "Қазақ тілі"
