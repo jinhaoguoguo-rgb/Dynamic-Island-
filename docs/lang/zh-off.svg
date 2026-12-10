@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="56" viewBox="0 0 216 56" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect x="1.5" y="1.5" width="213" height="53" rx="26.5" fill="#FFFFFF" stroke="#D9D7E8" stroke-width="3"/>
+  <svg x="24" y="17" width="34" height="22" viewBox="0 0 60 36" preserveAspectRatio="none">
+    <clipPath id="f"><rect width="60" height="36" rx="5"/></clipPath>
+    <g clip-path="url(#f)">
+      <rect width="60" height="36" fill="#DE2910"/>
+      <path d="M12 6.2 L14.9 13.4 L22.6 13.9 L16.7 18.9 L18.5 26.4 L12 22.3 L5.5 26.4 L7.3 18.9 L1.4 13.9 L9.1 13.4 Z" fill="#FFDE00"/>
+    </g>
+    <rect width="60" height="36" rx="5" fill="none" stroke="rgba(0,0,0,0.15)"/>
+  </svg>
+  <text x="72" y="35.5" font-size="21" font-weight="700" fill="#5B5870">简体中文</text>
+</svg>
